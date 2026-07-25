@@ -21,4 +21,9 @@ public class ExtractionController {
     public List<ExtractionResponse> getAllExtractions() {
         return extractionHistoryService.getAllExtractions();
     }
+
+    @GetMapping("/{id}")
+    public ExtractionResponse getExtraction(@PathVariable Long id) {
+        return extractionHistoryService.getExtraction(id);
+    }
 }

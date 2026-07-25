@@ -34,20 +34,68 @@ public class ExtractionHistoryService {
                     mongoRepository.findByDocumentId(doc.getId()).orElse(null);
 
             response.add(
+
                     ExtractionResponse.builder()
+
                             .documentId(doc.getId())
+
                             .fileName(doc.getFileName())
+
                             .documentType(doc.getDocumentType())
+
                             .status(mongo != null ? "Success" : "Pending")
+
                             .extractedAt(
                                     mongo != null
                                             ? mongo.getProcessedAt()
                                             : doc.getUploadDate()
                             )
+
+                            .parsedFields(
+                                    mongo != null
+                                            ? mongo.getParsedFields()
+                                            : null
+                            )
+
+                            .rawJsonData(
+                                    mongo != null
+                                            ? mongo.getRawJsonData()
+                                            : null
+                            )
+
                             .build()
+
             );
         }
 
         return response;
+    }
+
+    public ExtractionResponse getExtraction(Long documentId) {
+
+        Document doc = documentRepository.findById(documentId)
+                .orElseThrow(() -> new RuntimeException("Document not found"));
+
+        MongoExtractionResult mongo =
+                mongoRepository.findByDocumentId(documentId)
+                        .orElseThrow(() -> new RuntimeException("Extraction not found"));
+
+        return ExtractionResponse.builder()
+
+                .documentId(doc.getId())
+
+                .fileName(doc.getFileName())
+
+                .documentType(doc.getDocumentType())
+
+                .status("Success")
+
+                .extractedAt(mongo.getProcessedAt())
+
+                .parsedFields(mongo.getParsedFields())
+
+                .rawJsonData(mongo.getRawJsonData())
+
+                .build();
     }
 }
