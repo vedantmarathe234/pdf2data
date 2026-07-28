@@ -31,13 +31,31 @@ public class User {
     @Column(nullable = false)
     private UserRole role;
 
+    @Lob
+    @Column(columnDefinition = "LONGTEXT")
+    private String profilePicture;
+
     private LocalDateTime createdAt;
+
+    private LocalDateTime updatedAt;
 
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
         if (this.role == null) {
             this.role = UserRole.ROLE_USER;
         }
     }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    @Column(name = "reset_token")
+    private String resetToken;
+
+    @Column(name = "reset_token_expiry")
+    private LocalDateTime resetTokenExpiry;
 }

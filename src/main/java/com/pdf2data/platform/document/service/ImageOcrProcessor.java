@@ -206,12 +206,12 @@ public class ImageOcrProcessor {
         if (meanBrightness < 90) {
             output = adjustBrightness(output, 1.25f, 20f);
         } else if (meanBrightness > 200) {
-            output = adjustBrightness(output, 0.9f, -10f); // overexposed / washed out
+            output = adjustBrightness(output, 0.9f, -10f);
         }
 
         output = increaseContrast(output);
         output = sharpen(output);
-        output = binarizeOtsu(output); // adaptive threshold instead of fixed cutoff
+        output = binarizeOtsu(output);
         output = removeNoiseFast(output);
         return output;
     }
@@ -244,7 +244,7 @@ public class ImageOcrProcessor {
         Raster raster = gray.getRaster();
         long sum = 0;
         int w = gray.getWidth(), h = gray.getHeight();
-        int sampleStep = Math.max(1, (w * h) / 200_000); // sample for large images instead of full scan
+        int sampleStep = Math.max(1, (w * h) / 200_000);
         int samples = 0;
         int[] pixel = new int[1];
         for (int y = 0; y < h; y += sampleStep) {

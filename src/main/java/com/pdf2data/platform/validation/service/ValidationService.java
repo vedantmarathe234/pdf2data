@@ -9,10 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-/**
- * Rule-based validation of AI-extracted fields. Does not call the AI model -
- * purely deterministic so it is fast and free to run on every document.
- */
 @Service
 public class ValidationService {
 
@@ -40,7 +36,7 @@ public class ValidationService {
         for (Map.Entry<String, Object> entry : fields.entrySet()) {
             String field = entry.getKey();
             if (field.startsWith("_")) {
-                continue; // internal metadata fields like _status
+                continue;
             }
             Object value = entry.getValue();
 

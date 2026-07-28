@@ -33,15 +33,25 @@ public class JwtFilter extends OncePerRequestFilter {
         String jwt = null;
 
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
-            jwt = authHeader.substring(7);
-            try {
-                username = jwtUtil.extractUsername(jwt);
-                System.out.println("========== JWT FILTER ==========");
-                System.out.println("Header : " + authHeader);
-                System.out.println("Token  : " + jwt);
-                System.out.println("Subject: " + username);
-            } catch (Exception e) {
-                logger.error("JWT validation failed", e);
+            jwt = authHeader.substring(7).trim();
+
+            boolean isValidFormat = !jwt.isEmpty()
+                    && !"null".equalsIgnoreCase(jwt)
+                    && !"undefined".equalsIgnoreCase(jwt)
+                    && jwt.chars().filter(ch -> ch == '.').count() == 2;
+
+            if (isValidFormat) {
+                try {
+                    username = jwtUtil.extractUsername(jwt);
+                    System.out.println("========== JWT FILTER ==========");
+                    System.out.println("Header : " + authHeader);
+                    System.out.println("Token  : " + jwt);
+                    System.out.println("Subject: " + username);
+                } catch (Exception e) {
+                    logger.warn("JWT extraction failed: " + e.getMessage());
+                }
+            } else {
+                logger.warn("Malformed or placeholder token received in Authorization header: " + jwt);
             }
         }
 
@@ -49,13 +59,15 @@ public class JwtFilter extends OncePerRequestFilter {
             UserDetails userDetails = this.userDetailsService.loadUserByUsername(username);
 
             if (jwtUtil.validateToken(jwt, userDetails)) {
-
                 UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                         userDetails, null, userDetails.getAuthorities());
+
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+
                 SecurityContextHolder.getContext().setAuthentication(authToken);
             }
         }
+
         filterChain.doFilter(request, response);
     }
 }

@@ -29,9 +29,6 @@ public class ChatController {
         this.userRepository = userRepository;
     }
 
-    /*
-     * Ask AI
-     */
     @PostMapping("/ask")
     public ResponseEntity<?> ask(
             @RequestBody ChatRequest request
@@ -60,9 +57,6 @@ public class ChatController {
 
     }
 
-    /*
-     * Chat Messages History
-     */
     @GetMapping("/history/{chatSessionId}")
     public ResponseEntity<?> history(
             @PathVariable Long chatSessionId
@@ -90,9 +84,6 @@ public class ChatController {
 
     }
 
-    /*
-     * Logged-in User
-     */
     private User currentUser() {
 
         String email =

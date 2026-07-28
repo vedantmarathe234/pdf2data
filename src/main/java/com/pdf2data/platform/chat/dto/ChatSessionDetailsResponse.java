@@ -13,11 +13,8 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 public class ChatSessionDetailsResponse {
-
     private ChatSessionResponse session;
-
     private List<ChatDocumentResponse> documents;
-
     private List<ChatHistory> messages;
 
 }

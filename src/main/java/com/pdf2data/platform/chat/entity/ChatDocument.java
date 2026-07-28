@@ -17,15 +17,9 @@ public class ChatDocument {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /**
-     * Parent Chat Session
-     */
     @Column(nullable = false)
     private Long chatSessionId;
 
-    /**
-     * Uploaded Document
-     */
     @Column(nullable = false)
     private Long documentId;
 

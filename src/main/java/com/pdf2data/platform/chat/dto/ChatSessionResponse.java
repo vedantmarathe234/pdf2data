@@ -12,17 +12,11 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class ChatSessionResponse {
-
     private Long id;
-
     private String title;
-
     private String fileName;
-
     private Boolean pinned;
-
     private LocalDateTime createdAt;
-
     private LocalDateTime updatedAt;
 
 }
