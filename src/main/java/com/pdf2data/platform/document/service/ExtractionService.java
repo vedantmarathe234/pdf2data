@@ -19,7 +19,6 @@ public class ExtractionService {
 
     private static final Logger log = LoggerFactory.getLogger(ExtractionService.class);
 
-
     private static final int MIN_CHARS_PER_PAGE = 20;
     private static final int OCR_RENDER_DPI = 300;
 
@@ -30,53 +29,9 @@ public class ExtractionService {
     }
 
     public String extractTextFromPDF(String filePath) {
-        File pdfFile = new File(filePath);
-        if (!pdfFile.exists() || !pdfFile.isFile()) {
-            throw new RuntimeException("PDF not found: " + filePath);
-        }
-
-        try (PDDocument document = Loader.loadPDF(pdfFile)) {
-            int pageCount = document.getNumberOfPages();
-            if (pageCount == 0) {
-                throw new RuntimeException("PDF has no pages: " + filePath);
-            }
-
-            PDFTextStripper stripper = new PDFTextStripper();
-            PDFRenderer renderer = null;
-            StringBuilder finalText = new StringBuilder();
-
-            for (int page = 0; page < pageCount; page++) {
-                stripper.setStartPage(page + 1);
-                stripper.setEndPage(page + 1);
-
-                String pageText = safeStripPage(stripper, document, page);
-
-                if (pageText != null && countNonWhitespace(pageText) > MIN_CHARS_PER_PAGE) {
-                    finalText.append(pageText.trim());
-                } else {
-                    log.debug("Page {} of {} has no usable text layer, falling back to OCR", page + 1, pdfFile.getName());
-                    if (renderer == null) {
-                        renderer = new PDFRenderer(document);
-                    }
-                    String ocrText = ocrPage(renderer, page, pdfFile.getName());
-                    finalText.append(ocrText);
-                }
-                finalText.append(System.lineSeparator());
-            }
-
-            String result = finalText.toString().trim();
-            if (result.isEmpty()) {
-                log.warn("No text extracted (typed or OCR) from PDF: {}", pdfFile.getName());
-            }
-            return result;
-
-        } catch (RuntimeException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new RuntimeException("PDF extraction failed: " + e.getMessage(), e);
-        }
+        List<String> pages = extractTextPerPageFromPDF(filePath);
+        return String.join(System.lineSeparator(), pages).trim();
     }
-
 
     public List<String> extractTextPerPageFromPDF(String filePath) {
         File pdfFile = new File(filePath);
@@ -104,6 +59,7 @@ public class ExtractionService {
                 if (pageText != null && countNonWhitespace(pageText) > MIN_CHARS_PER_PAGE) {
                     pages.add(pageText.trim());
                 } else {
+                    log.info("Page {} of {} lacks embedded text layer. Running Tesseract OCR...", page + 1, pdfFile.getName());
                     if (renderer == null) {
                         renderer = new PDFRenderer(document);
                     }
@@ -128,7 +84,6 @@ public class ExtractionService {
         }
     }
 
-
     private String ocrPage(PDFRenderer renderer, int pageIndex, String sourceFileName) {
         try {
             BufferedImage image = renderer.renderImageWithDPI(pageIndex, OCR_RENDER_DPI, ImageType.RGB);
@@ -140,6 +95,7 @@ public class ExtractionService {
     }
 
     private int countNonWhitespace(String s) {
+        if (s == null) return 0;
         int count = 0;
         for (int i = 0; i < s.length(); i++) {
             if (!Character.isWhitespace(s.charAt(i))) count++;

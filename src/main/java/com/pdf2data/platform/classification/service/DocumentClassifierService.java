@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-
 @Service
 public class DocumentClassifierService {
 
@@ -23,13 +22,13 @@ public class DocumentClassifierService {
     private static final Map<String, String[]> KEYWORD_RULES = new LinkedHashMap<>();
 
     static {
-        KEYWORD_RULES.put("INVOICE", new String[]{"invoice", "invoice no", "bill to", "gstin", "amount due"});
+        KEYWORD_RULES.put("INVOICE", new String[]{"invoice", "invoice no", "bill to", "gstin", "amount due", "tax invoice"});
         KEYWORD_RULES.put("RECEIPT", new String[]{"receipt", "paid", "cash memo", "thank you for your purchase"});
         KEYWORD_RULES.put("RESUME", new String[]{"resume", "curriculum vitae", "work experience", "education", "skills"});
         KEYWORD_RULES.put("MARKSHEET_OR_CERTIFICATE", new String[]{"marksheet", "grade", "certificate", "examination", "cgpa", "percentage"});
-        KEYWORD_RULES.put("ID_CARD", new String[]{"aadhaar", "pan card", "date of birth", "identity card", "passport"});
-        KEYWORD_RULES.put("BANK_STATEMENT", new String[]{"account statement", "ifsc", "opening balance", "closing balance"});
-        KEYWORD_RULES.put("MEDICAL_REPORT", new String[]{"diagnosis", "patient", "prescription", "doctor"});
+        KEYWORD_RULES.put("ID_CARD", new String[]{"identity card", "date of birth", "dob", "government of india", "passport", "pan card"});
+        KEYWORD_RULES.put("BANK_STATEMENT", new String[]{"account statement", "ifsc", "opening balance", "closing balance", "transaction history"});
+        KEYWORD_RULES.put("MEDICAL_REPORT", new String[]{"diagnosis", "patient", "prescription", "doctor", "lab report", "mri", "ct scan"});
         KEYWORD_RULES.put("CONTRACT", new String[]{"agreement", "party of the first part", "hereinafter", "terms and conditions"});
     }
 
@@ -41,43 +40,32 @@ public class DocumentClassifierService {
 
     public ClassificationResult classify(String rawText) {
         if (rawText == null || rawText.isBlank()) {
-            return ClassificationResult.builder().documentType("OTHER").confidence(0.3).method("EMPTY_TEXT").build();
+            return ClassificationResult.builder()
+                    .documentType("OTHER")
+                    .confidence(0.3)
+                    .method("EMPTY_TEXT")
+                    .build();
         }
 
+        ClassificationResult keywordResult = tryKeywordClassification(rawText);
+        if (keywordResult != null) {
+            return keywordResult;
+        }
+
+        log.info("Keyword matching inconclusive. Attempting AI classification fallback...");
         ClassificationResult aiResult = tryAiClassification(rawText);
         if (aiResult != null) {
             return aiResult;
         }
 
-        return keywordFallback(rawText);
+        return ClassificationResult.builder()
+                .documentType("OTHER")
+                .confidence(0.3)
+                .method("FALLBACK_OTHER")
+                .build();
     }
 
-    private ClassificationResult tryAiClassification(String rawText) {
-        try {
-            String snippet = rawText.length() > 4000 ? rawText.substring(0, 4000) : rawText;
-            String prompt = "Classify this document into exactly ONE of these labels: "
-                    + String.join(", ", SUPPORTED_TYPES)
-                    + ". Reply with ONLY the label, nothing else. Document text:\n" + snippet;
-
-            String response = aiExtractionService.generateText(prompt);
-            if (response == null || response.startsWith("Error")) {
-                return null;
-            }
-
-            String cleaned = response.trim().toUpperCase().replaceAll("[^A-Z_]", "");
-            for (String type : SUPPORTED_TYPES) {
-                if (cleaned.contains(type)) {
-                    return ClassificationResult.builder().documentType(type).confidence(0.85).method("AI").build();
-                }
-            }
-            return null;
-        } catch (Exception e) {
-            log.warn("AI classification failed, falling back to keyword rules. reason={}", e.getMessage());
-            return null;
-        }
-    }
-
-    private ClassificationResult keywordFallback(String rawText) {
+    private ClassificationResult tryKeywordClassification(String rawText) {
         String lower = rawText.toLowerCase();
 
         String bestType = "OTHER";
@@ -96,7 +84,44 @@ public class DocumentClassifierService {
             }
         }
 
-        double confidence = bestScore == 0 ? 0.3 : Math.min(0.4 + (bestScore * 0.1), 0.75);
-        return ClassificationResult.builder().documentType(bestType).confidence(confidence).method("KEYWORD_FALLBACK").build();
+        if (bestScore > 0) {
+            double confidence = Math.min(0.5 + (bestScore * 0.1), 0.90);
+            return ClassificationResult.builder()
+                    .documentType(bestType)
+                    .confidence(confidence)
+                    .method("KEYWORD_MATCH")
+                    .build();
+        }
+
+        return null;
+    }
+
+    private ClassificationResult tryAiClassification(String rawText) {
+        try {
+            String snippet = rawText.length() > 4000 ? rawText.substring(0, 4000) : rawText;
+            String prompt = "Classify this document into exactly ONE of these labels: "
+                    + String.join(", ", SUPPORTED_TYPES)
+                    + ". Reply with ONLY the label, nothing else. Document text:\n" + snippet;
+
+            String response = aiExtractionService.generateText(prompt);
+            if (response == null || response.startsWith("Error")) {
+                return null;
+            }
+
+            String cleaned = response.trim().toUpperCase().replaceAll("[^A-Z_]", "");
+            for (String type : SUPPORTED_TYPES) {
+                if (cleaned.contains(type)) {
+                    return ClassificationResult.builder()
+                            .documentType(type)
+                            .confidence(0.85)
+                            .method("AI")
+                            .build();
+                }
+            }
+            return null;
+        } catch (Exception e) {
+            log.warn("AI classification failed, defaulting to OTHER. reason={}", e.getMessage());
+            return null;
+        }
     }
 }

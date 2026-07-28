@@ -9,4 +9,5 @@ import java.util.Optional;
 @Repository
 public interface MongoExtractionRepository extends MongoRepository<MongoExtractionResult, String> {
     Optional<MongoExtractionResult> findByDocumentId(Long documentId);
+    Optional<MongoExtractionResult> findFirstByDocumentIdOrderByProcessedAtDesc(Long documentId);
 }

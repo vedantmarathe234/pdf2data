@@ -46,9 +46,6 @@ public class ChatService {
             throw new RuntimeException("Chat message must not be empty.");
         }
 
-        /*
-         * Save User Message
-         */
         chatHistoryRepository.save(
                 ChatHistory.builder()
                         .chatSessionId(chatSessionId)
@@ -58,9 +55,6 @@ public class ChatService {
                         .build()
         );
 
-        /*
-         * Get all uploaded documents of this chat
-         */
         List<ChatDocument> documents =
                 chatDocumentRepository.findByChatSessionId(chatSessionId);
 
@@ -71,9 +65,7 @@ public class ChatService {
         }
 
         StringBuilder contextBuilder = new StringBuilder();
-        /*
-         * Build context from all uploaded documents
-         */
+
         for (ChatDocument chatDocument : documents) {
 
             MongoExtractionResult extraction =
@@ -97,17 +89,13 @@ public class ChatService {
             contextBuilder.append("\n");
         }
 
-        /*
-         * Previous Conversation
-         */
+
         String history =
                 buildHistoryTranscript(
                         chatSessionId,
                         userId
                 );
-        /*
-         * Build AI Prompt
-         */
+
         String prompt =
                 "You are an AI assistant.\n"
                         + "Answer ONLY from the uploaded documents.\n"
@@ -128,9 +116,7 @@ public class ChatService {
                         + "USER QUESTION:\n"
                         + userMessage;
 
-        /*
-         * Ask Gemini
-         */
+
         String reply =
                 aiExtractionService.generateText(prompt);
 
@@ -141,9 +127,7 @@ public class ChatService {
 
         }
 
-        /*
-         * Save Assistant Reply
-         */
+
         chatHistoryRepository.save(
 
                 ChatHistory.builder()
@@ -154,9 +138,7 @@ public class ChatService {
                         .build()
 
         );
-        /*
-         * Return Response
-         */
+
         return ChatResponse.builder()
                 .chatSessionId(chatSessionId)
                 .reply(reply)

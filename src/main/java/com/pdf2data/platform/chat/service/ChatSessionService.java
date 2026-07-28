@@ -48,11 +48,6 @@ public class ChatSessionService {
 
     }
 
-
-
-    /*
-     * Create New Chat
-     */
     public ChatSession createChat(
             String fileName,
             User user
@@ -71,12 +66,6 @@ public class ChatSessionService {
 
     }
 
-
-
-
-    /*
-     * Get Session
-     */
     public ChatSession getSession(Long id) {
 
         return chatSessionRepository.findById(id)
@@ -87,12 +76,6 @@ public class ChatSessionService {
 
     }
 
-
-
-
-    /*
-     * Sidebar History
-     */
     public List<ChatSessionResponse> getUserChats(
             Long userId
     ) {
@@ -125,13 +108,6 @@ public class ChatSessionService {
 
     }
 
-
-
-
-
-    /*
-     * Open Old Chat
-     */
     public ChatSessionDetailsResponse getSessionDetails(
             Long chatSessionId,
             Long userId
@@ -228,13 +204,6 @@ public class ChatSessionService {
 
     }
 
-
-
-
-
-    /*
-     * Rename Chat
-     */
     public void renameChat(
             Long id,
             String title
@@ -252,13 +221,6 @@ public class ChatSessionService {
 
     }
 
-
-
-
-
-    /*
-     * Pin / Unpin Chat
-     */
     public void togglePin(
             Long id
     ) {
@@ -277,30 +239,16 @@ public class ChatSessionService {
 
     }
 
-
-
-
-
-    /*
-     * Delete Chat
-     */
     @Transactional
     public void deleteChat(
             Long id
     ) {
 
-        ChatSession session =
-                getSession(id);
-
-        // Delete all chat messages
+        ChatSession session = getSession(id);
         chatHistoryRepository.deleteByChatSessionId(id);
-
-        // Delete chat-document mapping
         chatDocumentRepository.deleteAll(
                 chatDocumentRepository.findByChatSessionId(id)
         );
-
-        // Delete chat session
         chatSessionRepository.delete(session);
 
     }

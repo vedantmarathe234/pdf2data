@@ -17,6 +17,8 @@ public class Document {
     private Long id;
     private String fileName;
     private String filePath;
+    private String fileType;
+    private Long fileSize;
     private String documentType;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)

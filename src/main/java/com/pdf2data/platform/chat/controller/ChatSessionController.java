@@ -28,9 +28,6 @@ public class ChatSessionController {
         this.userRepository = userRepository;
     }
 
-    /*
-     * Sidebar Chat History
-     */
     @GetMapping("/sessions")
     public ResponseEntity<?> getSessions() {
 
@@ -52,9 +49,6 @@ public class ChatSessionController {
         }
     }
 
-    /*
-     * Open Existing Chat
-     */
     @GetMapping("/session/{id}")
     public ResponseEntity<?> getSession(
             @PathVariable Long id
@@ -81,9 +75,6 @@ public class ChatSessionController {
         }
     }
 
-    /*
-     * Rename Chat
-     */
     @PatchMapping("/session/{id}/rename")
     public ResponseEntity<?> rename(
             @PathVariable Long id,
@@ -110,9 +101,7 @@ public class ChatSessionController {
         }
     }
 
-    /*
-     * Pin / Unpin Chat
-     */
+
     @PatchMapping("/session/{id}/pin")
     public ResponseEntity<?> pin(
             @PathVariable Long id
@@ -135,9 +124,6 @@ public class ChatSessionController {
         }
     }
 
-    /*
-     * Delete Chat
-     */
     @DeleteMapping("/session/{id}")
     public ResponseEntity<?> delete(
             @PathVariable Long id
@@ -160,9 +146,7 @@ public class ChatSessionController {
         }
     }
 
-    /*
-     * Logged-in User
-     */
+
     private User currentUser() {
 
         String email =

@@ -17,21 +17,10 @@ public class ChatHistory {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /**
-     * Parent Chat Session
-     */
     @Column(nullable = false)
     private Long chatSessionId;
-
-    /**
-     * Document related to this message.
-     * (Can be null if the message is general chat)
-     */
     private Long documentId;
 
-    /**
-     * Logged in user
-     */
     @Column(nullable = false)
     private Long userId;
 
